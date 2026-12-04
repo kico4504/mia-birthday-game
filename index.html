@@ -1,0 +1,598 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#29253d">
+<title>阿妙的生日尋寶冒險</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px 12px 30px;background:#29253d;color:#fff0d2;font-family:monospace;text-align:center}
+main{max-width:620px;margin:auto}
+h1{color:#ffe3a0;font-size:23px;text-shadow:3px 3px #9c637e;margin:8px 0}
+.subtitle{font-size:10px;color:#c7b8d5;letter-spacing:2px}
+.frame{background:#403852;border:4px solid #f3d9a1;border-radius:12px;padding:10px;box-shadow:0 7px #171526}
+.hud{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.hud span{background:#29253d;border:2px solid #84738c;padding:7px 9px;border-radius:5px;font-size:11px}
+canvas{display:block;width:100%;height:auto;border:4px solid #fff0d2;image-rendering:pixelated;image-rendering:crisp-edges;background:#83b77b;touch-action:none}
+#message{min-height:42px;padding:11px 4px;font-size:12px;color:#ffe6a1;line-height:1.7}
+.controls{display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:48px 48px;gap:7px;justify-content:center;margin:8px auto}
+button{border:3px solid #ffe9bd;border-radius:8px;background:#e9a5b2;color:#443148;font-family:monospace;font-weight:bold;box-shadow:0 4px #995c79;cursor:pointer;touch-action:none}
+button:active{transform:translateY(3px);box-shadow:0 1px #995c79}
+.controls button{font-size:21px}
+.action{padding:12px 20px;font-size:13px;margin:5px}
+.hint{font-size:10px;color:#c9bdd2;line-height:1.8}
+.overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;background:#171526ed}
+.modal{width:100%;max-width:430px;background:#403852;border:4px solid #ffe0a0;border-radius:13px;padding:23px 18px;box-shadow:0 8px #100f1c}
+.modal h2{color:#ffe3a0;font-size:20px}
+.modal p{font-size:13px;line-height:2}
+.modal button{padding:12px 20px;font-size:13px;margin-top:8px}
+#ending{display:none}
+#finalScene{width:100%;max-width:280px;border:0;margin:8px auto;background:#86b77e}
+#endingText{display:none}
+.heart{font-size:28px;color:#f2b0ba;margin:12px}
+.small{font-size:10px;color:#c9bdd2}
+</style>
+</head>
+<body>
+<main>
+<h1>✦ 阿妙的生日尋寶冒險 ✦</h1>
+<div class="subtitle">A LITTLE ADVENTURE MADE WITH LOVE</div>
+
+<section class="frame">
+<div class="hud">
+<span id="level">午後小鎮</span>
+<span>星星 <b id="score">0</b> / 3</span>
+<span id="stage">第 1 關 / 3</span>
+</div>
+<canvas id="game" width="320" height="240"></canvas>
+<div id="message">尋找星星，找到藏起來的寶箱吧！</div>
+<div class="controls">
+<span></span><button data-dir="up">▲</button><span></span>
+<button data-dir="left">◀</button>
+<button data-dir="down">▼</button>
+<button data-dir="right">▶</button>
+</div>
+<button class="action" id="interact">調查寶箱</button>
+<p class="hint">
+手機：按住方向鍵移動<br>
+電腦：使用方向鍵或 WASD<br>
+收集三顆星星，再靠近寶箱按下調查
+</p>
+</section>
+</main>
+
+<div class="overlay" id="intro">
+<div class="modal">
+<h2>阿妙的生日尋寶冒險</h2>
+<div class="heart">♡ ✦ ♡</div>
+<p>
+聽說遠方藏著一份特別的生日禮物。<br>
+只要找到三把星星鑰匙，<br>
+就能打開神祕的寶藏。
+</p>
+<p class="small">這是一場為友情準備的小小冒險。</p>
+<button id="start">開始冒險 ♡</button>
+</div>
+</div>
+
+<div class="overlay" id="ending">
+<div class="modal">
+<h2>找到生日寶藏了！</h2>
+<canvas id="finalScene" width="280" height="150"></canvas>
+<div id="endingText">
+<p>
+阿妙～感謝生命中有妳的出現，<br>
+三個人的緣分真的妙不可言！<br>
+希望能一起慢慢變老，友誼長存^_^
+</p>
+<p>—— 妳的兩位好朋友</p>
+<button onclick="location.reload()">再玩一次 ♡</button>
+</div>
+</div>
+</div>
+
+<script>
+(()=>{
+"use strict";
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+ctx.imageSmoothingEnabled=false;
+
+const W=320,H=240,T=16;
+const COLS=20,ROWS=15;
+const $=id=>document.getElementById(id);
+
+const levels=[
+{
+ name:"午後小鎮",bg:"#91bd83",path:"#dfc49a",
+ trees:"#4e8059",leaf:"#78a96d",
+ chest:[17,12],stars:[[4,3],[10,8],[15,4]],
+ blocks:[
+ [7,3],[7,4],[7,5],[7,6],
+ [12,2],[13,2],[14,2],[12,3],[14,3],
+ [3,9],[4,9],[5,9],[15,9],[16,9]
+ ],
+ houses:[[2,2],[14,2]]
+},
+{
+ name:"神祕森林",bg:"#52785e",path:"#a88b72",
+ trees:"#294e3c",leaf:"#67916b",
+ chest:[17,2],stars:[[3,4],[10,11],[15,8]],
+ blocks:[
+ [5,2],[5,3],[5,4],[5,5],
+ [9,4],[10,4],[11,4],
+ [14,10],[15,10],[16,10],
+ [7,8],[7,9],[12,2],[12,3],
+ [3,11],[4,11],[16,5]
+ ],
+ houses:[]
+},
+{
+ name:"寶藏小島",bg:"#e8c982",path:"#d5ac70",
+ trees:"#39816c",leaf:"#6da77a",
+ chest:[17,7],stars:[[3,3],[9,11],[15,3]],
+ blocks:[
+ [5,4],[5,5],[5,6],
+ [10,8],[11,8],[12,8],[13,8],
+ [3,9],[4,9],[15,11],[16,11],
+ [12,3],[12,4]
+ ],
+ houses:[]
+}
+];
+
+let level=0;
+let collected=[];
+let opened=false;
+let started=false;
+let finished=false;
+let lastTime=0;
+let messageTimer=0;
+
+const player={x:2.5,y:12.3,direction:"down",moving:false,walk:0};
+const held={up:false,down:false,left:false,right:false};
+
+function say(text){
+ $("message").textContent=text;
+ messageTimer=220;
+}
+
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(Math.round(x),Math.round(y),w,h);
+}
+function tile(x,y,color){rect(x*T,y*T,T,T,color)}
+function isBlocked(x,y){
+ if(x<1||y<1||x>18||y>13)return true;
+ const m=levels[level];
+ const tx=Math.floor(x),ty=Math.floor(y);
+ return m.blocks.some(p=>p[0]===tx&&p[1]===ty);
+}
+function distance(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+
+function drawGround(){
+ const m=levels[level];
+ for(let y=0;y<ROWS;y++){
+  for(let x=0;x<COLS;x++){
+   tile(x,y,m.bg);
+   if(level===0&&(x===9||y===7)){
+    tile(x,y,m.path);
+    rect(x*T,y*T+3,16,1,"#c4a77d");
+   }
+   if(level===2&&y<1)tile(x,y,"#70b5c4");
+   if((x*13+y*7)%11===0)rect(x*T+4,y*T+5,2,2,"#ffffff40");
+   if((x*7+y*3)%17===0)rect(x*T+11,y*T+10,2,2,"#668d68");
+  }
+ }
+ if(level===0){
+  for(let x=0;x<20;x++)tile(x,7,m.path);
+  for(let y=0;y<15;y++)tile(9,y,m.path);
+ }
+}
+function drawTree(x,y){
+ const m=levels[level],a=x*T,b=y*T;
+ rect(a+6,b+10,5,6,"#75523e");
+ rect(a+2,b+5,12,8,m.trees);
+ rect(a+4,b+2,8,9,m.trees);
+ rect(a+5,b+3,3,3,m.leaf);
+ rect(a+10,b+7,3,2,m.leaf);
+ rect(a+1,b+8,3,3,m.trees);
+}
+function drawHouse(x,y){
+ const a=x*T,b=y*T;
+ rect(a+1,b+6,14,10,"#f4dfbd");
+ rect(a,b+3,16,6,"#c9797e");
+ rect(a+3,b+1,10,4,"#d98b88");
+ rect(a+6,b+10,4,6,"#825a65");
+ rect(a+2,b+9,3,3,"#91cbd0");
+ rect(a+11,b+9,3,3,"#91cbd0");
+ rect(a+6,b+6,4,1,"#fff0d1");
+}
+function drawFlower(x,y){
+ const a=x*T,b=y*T;
+ rect(a+7,b+8,2,5,"#528653");
+ rect(a+5,b+5,2,2,"#f3a9b5");
+ rect(a+9,b+5,2,2,"#f3a9b5");
+ rect(a+7,b+3,2,2,"#ffe5a2");
+ rect(a+7,b+7,2,2,"#fff0d0");
+}
+function drawStar(x,y){
+ const a=x*T+8,b=y*T+8;
+ rect(a-1,b-6,3,12,"#ffe17b");
+ rect(a-6,b-1,12,3,"#ffe17b");
+ rect(a-3,b-3,2,2,"#fff4b9");
+ rect(a+2,b-3,2,2,"#fff4b9");
+ rect(a-1,b-1,3,3,"#fff4b9");
+}
+function drawChest(x,y){
+ const a=x*T+2,b=y*T+5;
+ rect(a,b+4,12,7,"#86513f");
+ rect(a,b+2,12,4,opened?"#f5d99a":"#c7894d");
+ rect(a+1,b+3,10,1,"#f0bb73");
+ rect(a+5,b+4,2,5,"#ffe18a");
+ rect(a+1,b+10,2,2,"#513b42");
+ rect(a+9,b+10,2,2,"#513b42");
+ if(!opened){
+  rect(a+2,b,8,3,"#e4b66e");
+  rect(a+4,b,4,2,"#ffe0a0");
+ }else{
+  rect(a+2,b-2,8,3,"#ffe4a3");
+ }
+}
+
+function drawPixelGirl(x,y,style,frame,direction){
+ const a=Math.round(x),b=Math.round(y),step=frame?1:0;
+ if(style==="long"){
+  rect(a+3,b+3,10,8,"#58364c");
+  rect(a+2,b+6,3,8,"#58364c");
+  rect(a+11,b+6,3,8,"#58364c");
+  rect(a+4,b+1,8,5,"#70465c");
+ }else if(style==="short"){
+  rect(a+3,b+3,10,7,"#493d58");
+  rect(a+3,b+5,3,5,"#493d58");
+  rect(a+11,b+5,2,4,"#493d58");
+ }else{
+  rect(a+3,b+3,10,8,"#85513e");
+  rect(a+2,b+6,3,6,"#85513e");
+  rect(a+11,b+6,3,6,"#85513e");
+  rect(a+4,b+1,8,5,"#a76a4d");
+ }
+ rect(a+4,b+5,8,6,"#f4c7a5");
+ if(direction!=="up"){
+  rect(a+5,b+7,1,1,"#352c43");
+  rect(a+10,b+7,1,1,"#352c43");
+ }
+ const dress=style==="long"?"#d783a0":style==="short"?"#8b9dcc":"#e7b879";
+ rect(a+4,b+11,8,4,dress);
+ rect(a+5,b+10,6,2,dress);
+ rect(a+4,b+14+step,3,2,"#55465c");
+ rect(a+9,b+14-step,3,2,"#55465c");
+ if(style==="long")rect(a+10,b+3,3,2,"#f4d17e");
+}
+function drawPlayer(){
+ const px=player.x*T,py=player.y*T;
+ const frame=player.moving&&Math.floor(player.walk/0.12)%2===1?1:0;
+ drawPixelGirl(px-8,py-8,"long",frame,player.direction);
+}
+function drawWorld(){
+ const m=levels[level];
+ drawGround();
+ if(level===0)m.houses.forEach(p=>drawHouse(...p));
+ m.blocks.forEach(p=>drawTree(...p));
+ const flowers=level===0?
+ [[1,4],[4,6],[11,11],[17,5],[2,12],[13,6]]:
+ level===1?
+ [[2,7],[8,2],[13,6],[17,12],[4,12],[10,13]]:
+ [[2,5],[7,3],[14,5],[4,12],[18,10],[9,6]];
+ flowers.forEach(p=>drawFlower(...p));
+ m.stars.forEach((p,i)=>{if(!collected.includes(i))drawStar(...p)});
+ drawChest(...m.chest);
+ drawPlayer();
+}
+function update(dt){
+ if(!started||finished)return;
+ let dx=0,dy=0;
+ if(held.left)dx-=1;
+ if(held.right)dx+=1;
+ if(held.up)dy-=1;
+ if(held.down)dy+=1;
+ const moving=dx!==0||dy!==0;
+ player.moving=moving;
+ if(moving){
+  const len=Math.hypot(dx,dy);
+  dx/=len;dy/=len;
+  if(Math.abs(dx)>Math.abs(dy))player.direction=dx<0?"left":"right";
+  else player.direction=dy<0?"up":"down";
+  const speed=3.2;
+  const nx=player.x+dx*speed*dt;
+  const ny=player.y+dy*speed*dt;
+  if(!isBlocked(nx,player.y))player.x=nx;
+  if(!isBlocked(player.x,ny))player.y=ny;
+  player.walk+=dt;
+ }
+ levels[level].stars.forEach((p,i)=>{
+  if(!collected.includes(i)&&distance([player.x,player.y],[p[0]+0.5,p[1]+0.5])<0.65){
+   collected.push(i);
+   say("叮！找到一顆閃亮的星星！");
+   updateHud();
+  }
+ });
+ if(messageTimer>0)messageTimer--;
+}
+function updateHud(){
+ $("level").textContent=levels[level].name;
+ $("score").textContent=collected.length;
+ $("stage").textContent="第 "+(level+1)+" 關 / 3";
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ drawWorld();
+}
+function interact(){
+ if(!started||finished)return;
+ const chest=levels[level].chest;
+ const d=distance([player.x,player.y],[chest[0]+0.5,chest[1]+0.5]);
+ if(d>1.55){say("再靠近一點寶箱，就能打開它了！");return}
+ if(collected.length<3){say("寶箱還被星光封印著！再找找星星吧！");return}
+ if(opened)return;
+ opened=true;
+ draw();
+ if(level<2){
+  say("寶箱打開了！下一個冒險地點解鎖！");
+  setTimeout(()=>{
+   level++;
+   collected=[];
+   opened=false;
+   player.x=2.5;
+   player.y=12.3;
+   updateHud();
+   say("新的冒險開始了！繼續尋找星星吧！");
+  },1300);
+ }else{
+  finished=true;
+  say("最後的寶箱打開了！生日驚喜就在裡面！");
+  setTimeout(showEnding,900);
+ }
+}
+
+/* 結局：好友從兩側走向阿妙，最後三人相擁 */
+function showEnding(){
+ const scene=$("finalScene");
+ const g=scene.getContext("2d");
+ const text=$("endingText");
+ $("ending").style.display="flex";
+ text.style.display="none";
+ g.imageSmoothingEnabled=false;
+
+ const startTime=performance.now();
+ const duration=4800;
+
+ function pixel(x,y,w,h,color){
+  g.fillStyle=color;
+  g.fillRect(Math.round(x),Math.round(y),w,h);
+ }
+
+ function drawBackground(){
+  // 黃昏天空
+  pixel(0,0,280,150,"#91b9a0");
+  pixel(0,0,280,52,"#91b9a0");
+  pixel(0,52,280,35,"#d9b58c");
+  pixel(0,87,280,63,"#73966d");
+
+  // 遠方山丘
+  pixel(0,75,48,13,"#668d75");
+  pixel(35,67,55,20,"#668d75");
+  pixel(190,70,55,17,"#668d75");
+  pixel(235,76,45,12,"#668d75");
+
+  // 太陽
+  pixel(119,24,42,4,"#ffe1a2");
+  pixel(115,28,50,18,"#ffe1a2");
+  pixel(119,46,42,4,"#ffe1a2");
+
+  // 草地細節
+  for(let i=0;i<28;i++){
+   const x=(i*47+13)%280;
+   const y=100+(i*23)%43;
+   pixel(x,y,3,2,i%2?"#a5bd79":"#e9c68e");
+  }
+
+  // 小花
+  for(let i=0;i<12;i++){
+   const x=(i*29+8)%280;
+   const y=119+(i*11)%24;
+   pixel(x,y,3,3,i%2?"#f0b1b5":"#ffe3a0");
+   pixel(x+1,y+3,1,3,"#477c58");
+  }
+ }
+
+ function drawChest(){
+  // 寶箱在三人腳邊
+  pixel(125,112,30,17,"#86513f");
+  pixel(123,108,34,9,"#d49a5e");
+  pixel(126,110,28,3,"#f4d69a");
+  pixel(137,111,5,12,"#ffe29b");
+  pixel(127,126,5,3,"#513b42");
+  pixel(148,126,5,3,"#513b42");
+  // 寶箱光芒
+  pixel(132,101,3,4,"#ffe8a4");
+  pixel(146,98,3,4,"#ffe8a4");
+  pixel(157,106,3,4,"#ffe8a4");
+ }
+
+ function drawBackGirl(cx,ground,kind,pose,walk){
+  const hair=kind==="short"?"#493d58":
+             kind==="pink"?"#58364c":"#85513e";
+  const hairLight=kind==="short"?"#75668a":
+                  kind==="pink"?"#80546c":"#a76a4d";
+  const dress=kind==="short"?"#8b9dcc":
+              kind==="pink"?"#d783a0":"#e7b879";
+
+  const bob=walk?2:0;
+  const top=ground-38+bob;
+  const x=Math.round(cx);
+
+  // 腿部
+  pixel(x-8,ground-9,6,8,"#55465c");
+  pixel(x+3,ground-9,6,8,"#55465c");
+
+  // 身體與衣服
+  pixel(x-10,ground-24,20,16,dress);
+  pixel(x-8,ground-27,16,5,dress);
+  pixel(x-7,ground-12,14,4,dress);
+
+  // 手臂：靠近中央時向兩側伸展
+  if(pose){
+   pixel(x-15,ground-24,5,12,"#f4c7a5");
+   pixel(x+10,ground-24,5,12,"#f4c7a5");
+   pixel(x-18,ground-15,5,4,"#f4c7a5");
+   pixel(x+13,ground-15,5,4,"#f4c7a5");
+  }else{
+   pixel(x-13,ground-23,4,13,dress);
+   pixel(x+9,ground-23,4,13,dress);
+   pixel(x-13,ground-11,4,3,"#f4c7a5");
+   pixel(x+9,ground-11,4,3,"#f4c7a5");
+  }
+
+  // 後腦勺髮型
+  pixel(x-10,top+5,20,17,hair);
+  pixel(x-8,top+1,16,8,hair);
+  pixel(x-6,top,12,4,hairLight);
+
+  if(kind==="short"){
+   pixel(x-10,top+9,4,8,hair);
+   pixel(x+6,top+9,4,6,hair);
+  }else{
+   pixel(x-11,top+9,5,18,hair);
+   pixel(x+6,top+9,5,18,hair);
+   pixel(x-9,top+23,4,4,hairLight);
+   pixel(x+6,top+22,4,5,hair);
+  }
+
+  // 小髮飾
+  if(kind==="pink")pixel(x+6,top+7,4,3,"#f4d17e");
+ }
+
+ function drawHug(t){
+  const ground=119;
+  const closeness=Math.max(0,Math.min(1,(t-0.25)/0.55));
+  const leftX=48+closeness*48;
+  const rightX=232-closeness*48;
+
+  // 三人背對畫面，中央是阿妙
+  drawBackGirl(leftX,ground,"short",closeness>0.85,t<0.4&&Math.floor(t*20)%2===0);
+  drawBackGirl(140,ground,"pink",closeness>0.85,false);
+  drawBackGirl(rightX,ground,"long",closeness>0.85,t<0.4&&Math.floor(t*20)%2===0);
+
+  // 擁抱時的手臂連接
+  if(closeness>0.85){
+   pixel(108,ground-23,8,4,"#f4c7a5");
+   pixel(164,ground-23,8,4,"#f4c7a5");
+   pixel(115,ground-19,5,4,"#f4c7a5");
+   pixel(160,ground-19,5,4,"#f4c7a5");
+  }
+
+  // 心心慢慢出現
+  if(t>0.65){
+   const alpha=Math.min(1,(t-0.65)*3);
+   g.globalAlpha=alpha;
+   g.fillStyle="#ffe3a0";
+   g.font="bold 17px monospace";
+   g.fillText("♥",112,47);
+   g.fillStyle="#f4b0bd";
+   g.fillText("♥",153,39);
+   g.fillStyle="#ffe3a0";
+   g.fillText("♥",178,58);
+   g.globalAlpha=1;
+  }
+ }
+
+ function frame(now){
+  const t=Math.min((now-startTime)/duration,1);
+  drawBackground();
+  drawChest();
+  drawHug(t);
+
+  if(t<1){
+   requestAnimationFrame(frame);
+  }else{
+   text.style.display="block";
+  }
+ }
+
+ requestAnimationFrame(frame);
+}
+
+function start(){
+ started=true;
+ $("intro").style.display="none";
+ say("阿妙出發了！先收集這裡的三顆星星。");
+}
+
+function loop(now){
+ const dt=Math.min((now-lastTime)/1000||0,0.04);
+ lastTime=now;
+ update(dt);
+ draw();
+ requestAnimationFrame(loop);
+}
+
+$("start").addEventListener("click",start);
+$("interact").addEventListener("click",interact);
+
+document.querySelectorAll("[data-dir]").forEach(btn=>{
+ const dir=btn.dataset.dir;
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  held[dir]=true;
+  if(btn.setPointerCapture){
+   try{btn.setPointerCapture(e.pointerId)}catch(err){}
+  }
+ });
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
+  btn.addEventListener(ev,()=>held[dir]=false);
+ });
+ btn.addEventListener("contextmenu",e=>e.preventDefault());
+});
+
+window.addEventListener("keydown",e=>{
+ const k=e.key.toLowerCase();
+ const map={
+  arrowup:"up",w:"up",
+  arrowdown:"down",s:"down",
+  arrowleft:"left",a:"left",
+  arrowright:"right",d:"right"
+ };
+ if(map[k]){
+  e.preventDefault();
+  held[map[k]]=true;
+ }
+ if(k===" "||k==="enter"){
+  e.preventDefault();
+  interact();
+ }
+});
+window.addEventListener("keyup",e=>{
+ const k=e.key.toLowerCase();
+ const map={
+  arrowup:"up",w:"up",
+  arrowdown:"down",s:"down",
+  arrowleft:"left",a:"left",
+  arrowright:"right",d:"right"
+ };
+ if(map[k])held[map[k]]=false;
+});
+window.addEventListener("blur",()=>{
+ Object.keys(held).forEach(k=>held[k]=false);
+});
+
+updateHud();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
+
