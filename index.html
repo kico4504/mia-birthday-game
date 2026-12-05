@@ -27,8 +27,6 @@ button:active{transform:translateY(3px);box-shadow:0 1px #995c79}
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;background:#171526ed}
 .modal{width:100%;max-width:430px;background:#403852;border:4px solid #ffe0a0;border-radius:13px;padding:23px 18px;box-shadow:0 8px #100f1c}
 .modal h2{color:#ffe3a0;font-size:20px}
-.modal p{font-size:13px;line-height:2}
-.modal button{padding:12px 20px;font-size:13px;margin-top:8px}
 #ending{display:none}
 #finalScene{width:100%;max-width:280px;border:0;margin:8px auto;background:#86b77e}
 #endingText{display:none}
@@ -41,7 +39,6 @@ button:active{transform:translateY(3px);box-shadow:0 1px #995c79}
 <main>
 <h1>✦ 阿妙的生日尋寶冒險 ✦</h1>
 <div class="subtitle">A LITTLE ADVENTURE MADE WITH LOVE</div>
-
 <section class="frame">
 <div class="hud">
 <span id="level">午後小鎮</span>
@@ -65,595 +62,355 @@ button:active{transform:translateY(3px);box-shadow:0 1px #995c79}
 </p>
 </section>
 </main>
-
 <div class="overlay" id="intro">
 <div class="modal">
 <h2>阿妙的生日尋寶冒險</h2>
 <div class="heart">♡ ✦ ♡</div>
-<p>
-聽說遠方藏著一份特別的生日禮物。<br>
-只要找到三把星星鑰匙，<br>
-就能打開神祕的寶藏。
-</p>
+<p>聽說遠方藏著一份特別的生日禮物。<br>只要找到三把星星鑰匙，<br>就能打開神祕的寶藏。</p>
 <p class="small">這是一場為友情準備的小小冒險。</p>
 <button id="start">開始冒險 ♡</button>
 </div>
 </div>
-
 <div class="overlay" id="ending">
 <div class="modal">
 <h2>找到生日寶藏了！</h2>
 <canvas id="finalScene" width="280" height="150"></canvas>
 <div id="endingText">
-<p>
-阿妙～感謝生命中有妳的出現，<br>
-三個人的緣分真的妙不可言！<br>
-希望能一起慢慢變老，友誼長存^_^
-</p>
+<p>阿妙～感謝生命中有妳的出現，<br>三個人的緣分真的妙不可言！<br>希望能一起慢慢變老，友誼長存^_^</p>
 <p>—— 永遠的好閨蜜</p>
 <button id="playEndingMusic" type="button">♫ 播放結尾音樂</button><br>
 <button onclick="location.reload()">再玩一次 ♡</button>
 </div>
 </div>
 </div>
-
 <audio id="endingMusic" src="heartfelt-connection.mp3" preload="auto" loop></audio>
-
 <script>
 (()=>{
 "use strict";
-
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 ctx.imageSmoothingEnabled=false;
-
-const W=320,H=240,T=16;
-const COLS=20,ROWS=15;
+const W=320,H=240,T=16,COLS=20,ROWS=15;
 const $=id=>document.getElementById(id);
-
 const levels=[
-{
- name:"午後小鎮",bg:"#91bd83",path:"#dfc49a",
- trees:"#4e8059",leaf:"#78a96d",
- chest:[17,12],stars:[[4,3],[10,8],[15,4]],
- blocks:[
- [7,3],[7,4],[7,5],[7,6],
- [12,2],[13,2],[14,2],[12,3],[14,3],
- [3,9],[4,9],[5,9],[15,9],[16,9]
- ],
- houses:[[2,2],[14,2]]
-},
-{
- name:"神祕森林",bg:"#52785e",path:"#a88b72",
- trees:"#294e3c",leaf:"#67916b",
- chest:[17,2],stars:[[3,4],[10,11],[15,8]],
- blocks:[
- [5,2],[5,3],[5,4],[5,5],
- [9,4],[10,4],[11,4],
- [14,10],[15,10],[16,10],
- [7,8],[7,9],[12,2],[12,3],
- [3,11],[4,11],[16,5]
- ],
- houses:[]
-},
-{
- name:"寶藏小島",bg:"#e8c982",path:"#d5ac70",
- trees:"#39816c",leaf:"#6da77a",
- chest:[17,7],stars:[[3,3],[9,11],[15,3]],
- blocks:[
- [5,4],[5,5],[5,6],
- [10,8],[11,8],[12,8],[13,8],
- [3,9],[4,9],[15,11],[16,11],
- [12,3],[12,4]
- ],
- houses:[]
-}
+{name:"午後小鎮",bg:"#91bd83",path:"#dfc49a",trees:"#4e8059",leaf:"#78a96d",chest:[17,12],stars:[[4,3],[10,8],[15,4]],blocks:[[7,3],[7,4],[7,5],[7,6],[12,2],[13,2],[14,2],[12,3],[14,3],[3,9],[4,9],[5,9],[15,9],[16,9]],houses:[[2,2],[14,2]]},
+{name:"神祕森林",bg:"#52785e",path:"#a88b72",trees:"#294e3c",leaf:"#67916b",chest:[17,2],stars:[[3,4],[10,11],[15,8]],blocks:[[5,2],[5,3],[5,4],[5,5],[9,4],[10,4],[11,4],[14,10],[15,10],[16,10],[7,8],[7,9],[12,2],[12,3],[3,11],[4,11],[16,5]],houses:[]},
+{name:"寶藏小島",bg:"#e8c982",path:"#d5ac70",trees:"#39816c",leaf:"#6da77a",chest:[17,7],stars:[[3,3],[9,11],[15,3]],blocks:[[5,4],[5,5],[5,6],[10,8],[11,8],[12,8],[13,8],[3,9],[4,9],[15,11],[16,11],[12,3],[12,4]],houses:[]}
 ];
-
-let level=0;
-let collected=[];
-let opened=false;
-let started=false;
-let finished=false;
-let lastTime=0;
-let messageTimer=0;
-let endingShown=false;
-let musicEnabled=true;
-let endingMusicStarted=false;
-
+let level=0,collected=[],opened=false,started=false,finished=false,lastTime=0,messageTimer=0,endingShown=false,musicEnabled=true,endingMusicStarted=false;
 const player={x:2.5,y:12.3,direction:"down",moving:false,walk:0};
 const held={up:false,down:false,left:false,right:false};
+let audioContext=null;
+const starEffects=[];
+function say(text){$("message").textContent=text;messageTimer=220;}
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
+function tile(x,y,color){rect(x*T,y*T,T,T,color);}
+function isBlocked(x,y){if(x<1||y<1||x>18||y>13)return true;const m=levels[level],tx=Math.floor(x),ty=Math.floor(y);return m.blocks.some(p=>p[0]===tx&&p[1]===ty);}
+function distance(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1]);}
 
-function say(text){
- $("message").textContent=text;
- messageTimer=220;
+/* 星星音效使用 Web Audio 即時合成，不需額外音效檔 */
+function prepareAudio(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!audioContext)audioContext=new AC();
+  if(audioContext.state==="suspended")audioContext.resume();
+ }catch(e){}
 }
-
-function rect(x,y,w,h,color){
- ctx.fillStyle=color;
- ctx.fillRect(Math.round(x),Math.round(y),w,h);
+function playStarSound(){
+ if(!audioContext)return;
+ try{
+  const now=audioContext.currentTime;
+  [[880,0,0.11],[1320,0.085,0.16],[1760,0.17,0.12]].forEach(([freq,delay,duration],i)=>{
+   const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+   osc.type=i===0?"sine":"triangle";
+   osc.frequency.setValueAtTime(freq,now+delay);
+   osc.frequency.exponentialRampToValueAtTime(freq*1.12,now+delay+duration);
+   gain.gain.setValueAtTime(0.0001,now+delay);
+   gain.gain.exponentialRampToValueAtTime(i===1?0.12:0.075,now+delay+0.012);
+   gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+duration);
+   osc.connect(gain);gain.connect(audioContext.destination);
+   osc.start(now+delay);osc.stop(now+delay+duration+0.02);
+  });
+ }catch(e){}
 }
-function tile(x,y,color){rect(x*T,y*T,T,T,color)}
-function isBlocked(x,y){
- if(x<1||y<1||x>18||y>13)return true;
- const m=levels[level];
- const tx=Math.floor(x),ty=Math.floor(y);
- return m.blocks.some(p=>p[0]===tx&&p[1]===ty);
+function addStarEffect(x,y){
+ const colors=["#fff8c9","#ffe17b","#fff0a6","#f6b6c7"];
+ for(let i=0;i<12;i++){
+  const a=(Math.PI*2*i)/12;
+  const speed=18+(i%3)*9;
+  starEffects.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,age:0,life:0.42+(i%3)*0.05,size:i%3===0?3:2,color:colors[i%colors.length]});
+ }
+ starEffects.push({x,y,vx:0,vy:0,age:0,life:0.24,size:8,color:"#fff8d8",flash:true});
 }
-function distance(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
-
+function updateStarEffects(dt){
+ for(let i=starEffects.length-1;i>=0;i--){
+  const p=starEffects[i];p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=20*dt;
+  if(p.age>=p.life)starEffects.splice(i,1);
+ }
+}
+function drawStarEffects(){
+ starEffects.forEach(p=>{
+  const alpha=Math.max(0,1-p.age/p.life);
+  ctx.globalAlpha=alpha;
+  if(p.flash){
+   rect(p.x-p.size/2,p.y-1,p.size,2,p.color);
+   rect(p.x-1,p.y-p.size/2,2,p.size,p.color);
+  }else{
+   rect(p.x-p.size/2,p.y-p.size/2,p.size,p.size,p.color);
+  }
+  ctx.globalAlpha=1;
+ });
+}
 function drawGround(){
  const m=levels[level];
- for(let y=0;y<ROWS;y++){
-  for(let x=0;x<COLS;x++){
-   tile(x,y,m.bg);
-   if(level===0&&(x===9||y===7)){
-    tile(x,y,m.path);
-    rect(x*T,y*T+3,16,1,"#c4a77d");
-   }
-   if(level===2&&y<1)tile(x,y,"#70b5c4");
-   if((x*13+y*7)%11===0)rect(x*T+4,y*T+5,2,2,"#ffffff40");
-   if((x*7+y*3)%17===0)rect(x*T+11,y*T+10,2,2,"#668d68");
-  }
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  tile(x,y,m.bg);
+  if(level===0&&(x===9||y===7)){tile(x,y,m.path);rect(x*T,y*T+3,16,1,"#c4a77d");}
+  if(level===2&&y<1)tile(x,y,"#70b5c4");
+  if((x*13+y*7)%11===0)rect(x*T+4,y*T+5,2,2,"#ffffff40");
+  if((x*7+y*3)%17===0)rect(x*T+11,y*T+10,2,2,"#668d68");
  }
- if(level===0){
-  for(let x=0;x<20;x++)tile(x,7,m.path);
-  for(let y=0;y<15;y++)tile(9,y,m.path);
- }
+ if(level===0){for(let x=0;x<20;x++)tile(x,7,m.path);for(let y=0;y<15;y++)tile(9,y,m.path);}
 }
 function drawTree(x,y){
  const m=levels[level],a=x*T,b=y*T;
- rect(a+6,b+10,5,6,"#75523e");
- rect(a+2,b+5,12,8,m.trees);
- rect(a+4,b+2,8,9,m.trees);
- rect(a+5,b+3,3,3,m.leaf);
- rect(a+10,b+7,3,2,m.leaf);
- rect(a+1,b+8,3,3,m.trees);
+ rect(a+6,b+10,5,6,"#75523e");rect(a+2,b+5,12,8,m.trees);rect(a+4,b+2,8,9,m.trees);
+ rect(a+5,b+3,3,3,m.leaf);rect(a+10,b+7,3,2,m.leaf);rect(a+1,b+8,3,3,m.trees);
 }
 function drawHouse(x,y){
  const a=x*T,b=y*T;
- rect(a+1,b+6,14,10,"#f4dfbd");
- rect(a,b+3,16,6,"#c9797e");
- rect(a+3,b+1,10,4,"#d98b88");
- rect(a+6,b+10,4,6,"#825a65");
- rect(a+2,b+9,3,3,"#91cbd0");
- rect(a+11,b+9,3,3,"#91cbd0");
- rect(a+6,b+6,4,1,"#fff0d1");
+ rect(a+1,b+6,14,10,"#f4dfbd");rect(a,b+3,16,6,"#c9797e");rect(a+3,b+1,10,4,"#d98b88");
+ rect(a+6,b+10,4,6,"#825a65");rect(a+2,b+9,3,3,"#91cbd0");rect(a+11,b+9,3,3,"#91cbd0");rect(a+6,b+6,4,1,"#fff0d1");
 }
 function drawFlower(x,y){
  const a=x*T,b=y*T;
- rect(a+7,b+8,2,5,"#528653");
- rect(a+5,b+5,2,2,"#f3a9b5");
- rect(a+9,b+5,2,2,"#f3a9b5");
- rect(a+7,b+3,2,2,"#ffe5a2");
- rect(a+7,b+7,2,2,"#fff0d0");
+ rect(a+7,b+8,2,5,"#528653");rect(a+5,b+5,2,2,"#f3a9b5");rect(a+9,b+5,2,2,"#f3a9b5");
+ rect(a+7,b+3,2,2,"#ffe5a2");rect(a+7,b+7,2,2,"#fff0d0");
 }
 function drawStar(x,y){
  const a=x*T+8,b=y*T+8;
- rect(a-1,b-6,3,12,"#ffe17b");
- rect(a-6,b-1,12,3,"#ffe17b");
- rect(a-3,b-3,2,2,"#fff4b9");
- rect(a+2,b-3,2,2,"#fff4b9");
- rect(a-1,b-1,3,3,"#fff4b9");
+ rect(a-1,b-6,3,12,"#ffe17b");rect(a-6,b-1,12,3,"#ffe17b");
+ rect(a-3,b-3,2,2,"#fff4b9");rect(a+2,b-3,2,2,"#fff4b9");rect(a-1,b-1,3,3,"#fff4b9");
 }
 function drawChest(x,y){
  const a=x*T+2,b=y*T+5;
- rect(a,b+4,12,7,"#86513f");
- rect(a,b+2,12,4,opened?"#f5d99a":"#c7894d");
- rect(a+1,b+3,10,1,"#f0bb73");
- rect(a+5,b+4,2,5,"#ffe18a");
- rect(a+1,b+10,2,2,"#513b42");
- rect(a+9,b+10,2,2,"#513b42");
- if(!opened){
-  rect(a+2,b,8,3,"#e4b66e");
-  rect(a+4,b,4,2,"#ffe0a0");
- }else{
-  rect(a+2,b-2,8,3,"#ffe4a3");
- }
+ rect(a,b+4,12,7,"#86513f");rect(a,b+2,12,4,opened?"#f5d99a":"#c7894d");rect(a+1,b+3,10,1,"#f0bb73");
+ rect(a+5,b+4,2,5,"#ffe18a");rect(a+1,b+10,2,2,"#513b42");rect(a+9,b+10,2,2,"#513b42");
+ if(!opened){rect(a+2,b,8,3,"#e4b66e");rect(a+4,b,4,2,"#ffe0a0");}else rect(a+2,b-2,8,3,"#ffe4a3");
 }
-
-/* 主角走路動畫：身體上下晃動、手臂擺動、雙腳交替 */
 function drawPixelGirl(x,y,style,frame,direction){
- const a=Math.round(x),b=Math.round(y);
- const moving=frame!==0;
- const bob=moving?(frame===1?-1:1):0;
- const swing=moving?(frame===1?2:-2):0;
+ const a=Math.round(x),b=Math.round(y),moving=frame!==0,bob=moving?(frame===1?-1:1):0,swing=moving?(frame===1?2:-2):0;
  const hair=style==="long"?"#58364c":style==="short"?"#493d58":"#85513e";
  const hairLight=style==="long"?"#80546c":style==="short"?"#75668a":"#a76a4d";
  const dress=style==="long"?"#d783a0":style==="short"?"#8b9dcc":"#e7b879";
-
- // 長髮後片，走路時髮尾左右輕擺
  if(style==="long"){
-  rect(a+3,b+3+bob,10,9,hair);
-  rect(a+2+(moving?swing:0),b+7+bob,3,8,hair);
-  rect(a+11-(moving?swing:0),b+7+bob,3,8,hair);
-  rect(a+4,b+1+bob,8,5,hairLight);
+  rect(a+3,b+3+bob,10,9,hair);rect(a+2+(moving?swing:0),b+7+bob,3,8,hair);rect(a+11-(moving?swing:0),b+7+bob,3,8,hair);rect(a+4,b+1+bob,8,5,hairLight);
  }else if(style==="short"){
-  rect(a+3,b+3+bob,10,8,hair);
-  rect(a+3,b+6+bob,3,5,hair);
-  rect(a+11,b+6+bob,2,4,hair);
+  rect(a+3,b+3+bob,10,8,hair);rect(a+3,b+6+bob,3,5,hair);rect(a+11,b+6+bob,2,4,hair);
  }else{
-  rect(a+3,b+3+bob,10,8,hair);
-  rect(a+2,b+6+bob,3,6,hair);
-  rect(a+11,b+6+bob,3,6,hair);
-  rect(a+4,b+1+bob,8,5,hairLight);
+  rect(a+3,b+3+bob,10,8,hair);rect(a+2,b+6+bob,3,6,hair);rect(a+11,b+6+bob,3,6,hair);rect(a+4,b+1+bob,8,5,hairLight);
  }
-
- // 臉部
  rect(a+4,b+5+bob,8,6,"#f4c7a5");
  if(direction!=="up"){
   if(direction==="left")rect(a+5,b+7+bob,1,1,"#352c43");
   else if(direction==="right")rect(a+10,b+7+bob,1,1,"#352c43");
-  else{
-   rect(a+5,b+7+bob,1,1,"#352c43");
-   rect(a+10,b+7+bob,1,1,"#352c43");
-  }
+  else{rect(a+5,b+7+bob,1,1,"#352c43");rect(a+10,b+7+bob,1,1,"#352c43");}
  }
-
- // 身體
- rect(a+4,b+11+bob,8,4,dress);
- rect(a+5,b+10+bob,6,2,dress);
-
- // 手臂自然擺動
- rect(a+2,b+11+bob+(moving?swing:0),2,4,"#f4c7a5");
- rect(a+12,b+11+bob-(moving?swing:0),2,4,"#f4c7a5");
-
- // 交替踏步
- if(moving&&frame===1){
-  rect(a+4,b+14+bob,3,2,"#55465c");
-  rect(a+9,b+15+bob,3,2,"#55465c");
- }else if(moving){
-  rect(a+4,b+15+bob,3,2,"#55465c");
-  rect(a+9,b+14+bob,3,2,"#55465c");
- }else{
-  rect(a+4,b+14,3,2,"#55465c");
-  rect(a+9,b+14,3,2,"#55465c");
- }
+ rect(a+4,b+11+bob,8,4,dress);rect(a+5,b+10+bob,6,2,dress);
+ rect(a+2,b+11+bob+(moving?swing:0),2,4,"#f4c7a5");rect(a+12,b+11+bob-(moving?swing:0),2,4,"#f4c7a5");
+ if(moving&&frame===1){rect(a+4,b+14+bob,3,2,"#55465c");rect(a+9,b+15+bob,3,2,"#55465c");}
+ else if(moving){rect(a+4,b+15+bob,3,2,"#55465c");rect(a+9,b+14+bob,3,2,"#55465c");}
+ else{rect(a+4,b+14,3,2,"#55465c");rect(a+9,b+14,3,2,"#55465c");}
  if(style==="long")rect(a+10,b+3+bob,3,2,"#f4d17e");
 }
 function drawPlayer(){
- const px=player.x*T,py=player.y*T;
- const frame=player.moving?(Math.floor(player.walk/0.11)%2===0?1:2):0;
+ const px=player.x*T,py=player.y*T,frame=player.moving?(Math.floor(player.walk/0.11)%2===0?1:2):0;
  drawPixelGirl(px-8,py-8,"long",frame,player.direction);
 }
 function drawWorld(){
- const m=levels[level];
- drawGround();
+ const m=levels[level];drawGround();
  if(level===0)m.houses.forEach(p=>drawHouse(...p));
  m.blocks.forEach(p=>drawTree(...p));
- const flowers=level===0?
- [[1,4],[4,6],[11,11],[17,5],[2,12],[13,6]]:
- level===1?
- [[2,7],[8,2],[13,6],[17,12],[4,12],[10,13]]:
- [[2,5],[7,3],[14,5],[4,12],[18,10],[9,6]];
+ const flowers=level===0?[[1,4],[4,6],[11,11],[17,5],[2,12],[13,6]]:level===1?[[2,7],[8,2],[13,6],[17,12],[4,12],[10,13]]:[[2,5],[7,3],[14,5],[4,12],[18,10],[9,6]];
  flowers.forEach(p=>drawFlower(...p));
- m.stars.forEach((p,i)=>{if(!collected.includes(i))drawStar(...p)});
- drawChest(...m.chest);
- drawPlayer();
+ m.stars.forEach((p,i)=>{if(!collected.includes(i))drawStar(...p);});
+ drawChest(...m.chest);drawPlayer();drawStarEffects();
 }
 function update(dt){
  if(!started||finished)return;
  let dx=0,dy=0;
- if(held.left)dx-=1;
- if(held.right)dx+=1;
- if(held.up)dy-=1;
- if(held.down)dy+=1;
- const moving=dx!==0||dy!==0;
- player.moving=moving;
+ if(held.left)dx-=1;if(held.right)dx+=1;if(held.up)dy-=1;if(held.down)dy+=1;
+ const moving=dx!==0||dy!==0;player.moving=moving;
  if(moving){
-  const len=Math.hypot(dx,dy);
-  dx/=len;dy/=len;
-  if(Math.abs(dx)>Math.abs(dy))player.direction=dx<0?"left":"right";
-  else player.direction=dy<0?"up":"down";
-  const speed=3.2;
-  const nx=player.x+dx*speed*dt;
-  const ny=player.y+dy*speed*dt;
-  if(!isBlocked(nx,player.y))player.x=nx;
-  if(!isBlocked(player.x,ny))player.y=ny;
-  player.walk+=dt;
+  const len=Math.hypot(dx,dy);dx/=len;dy/=len;
+  if(Math.abs(dx)>Math.abs(dy))player.direction=dx<0?"left":"right";else player.direction=dy<0?"up":"down";
+  const speed=3.2,nx=player.x+dx*speed*dt,ny=player.y+dy*speed*dt;
+  if(!isBlocked(nx,player.y))player.x=nx;if(!isBlocked(player.x,ny))player.y=ny;player.walk+=dt;
  }
  levels[level].stars.forEach((p,i)=>{
   if(!collected.includes(i)&&distance([player.x,player.y],[p[0]+0.5,p[1]+0.5])<0.65){
-   collected.push(i);
-   say("叮！找到一顆閃亮的星星！");
-   updateHud();
+   collected.push(i);addStarEffect((p[0]+0.5)*T,(p[1]+0.5)*T);playStarSound();
+   say("叮！找到一顆閃亮的星星！");updateHud();
   }
  });
  if(messageTimer>0)messageTimer--;
 }
 function updateHud(){
- $("level").textContent=levels[level].name;
- $("score").textContent=collected.length;
- $("stage").textContent="第 "+(level+1)+" 關 / 3";
+ $("level").textContent=levels[level].name;$("score").textContent=collected.length;$("stage").textContent="第 "+(level+1)+" 關 / 3";
 }
-function draw(){
- ctx.clearRect(0,0,W,H);
- drawWorld();
-}
+function draw(){ctx.clearRect(0,0,W,H);drawWorld();}
 function interact(){
  if(!started||finished)return;
- const chest=levels[level].chest;
- const d=distance([player.x,player.y],[chest[0]+0.5,chest[1]+0.5]);
+ const chest=levels[level].chest,d=distance([player.x,player.y],[chest[0]+0.5,chest[1]+0.5]);
  if(d>1.55){say("再靠近一點寶箱，就能打開它了！");return;}
  if(collected.length<3){say("寶箱還被星光封印著！再找找星星吧！");return;}
- if(opened)return;
- opened=true;
- draw();
+ if(opened)return;opened=true;draw();
  if(level<2){
   say("寶箱打開了！下一個冒險地點解鎖！");
-  setTimeout(()=>{
-   level++;
-   collected=[];
-   opened=false;
-   player.x=2.5;
-   player.y=12.3;
-   updateHud();
-   say("新的冒險開始了！繼續尋找星星吧！");
-  },1300);
- }else{
-  finished=true;
-  say("最後的寶箱打開了！生日驚喜就在裡面！");
-  setTimeout(showEnding,900);
- }
+  setTimeout(()=>{level++;collected=[];opened=false;player.x=2.5;player.y=12.3;starEffects.length=0;updateHud();say("新的冒險開始了！繼續尋找星星吧！");},1300);
+ }else{finished=true;say("最後的寶箱打開了！生日驚喜就在裡面！");setTimeout(showEnding,900);}
 }
-
 /* 結尾音樂：淡入播放；若瀏覽器阻擋，顯示手動播放按鈕 */
 function fadeInEndingMusic(){
- const audio=$("endingMusic");
- if(!musicEnabled)return;
- audio.pause();
- audio.currentTime=0;
- audio.volume=0;
+ const audio=$("endingMusic");if(!musicEnabled)return;
+ audio.pause();audio.currentTime=0;audio.volume=0;
  const playPromise=audio.play();
  if(playPromise&&typeof playPromise.then==="function"){
   playPromise.then(()=>{
-   endingMusicStarted=true;
-   const fadeStart=performance.now();
-   const fadeDuration=2600;
-   function fade(now){
-    if(!endingMusicStarted||!musicEnabled)return;
-    const p=Math.min((now-fadeStart)/fadeDuration,1);
-    audio.volume=0.68*p;
-    if(p<1)requestAnimationFrame(fade);
-   }
+   endingMusicStarted=true;const fadeStart=performance.now(),fadeDuration=2600;
+   function fade(now){if(!endingMusicStarted||!musicEnabled)return;const p=Math.min((now-fadeStart)/fadeDuration,1);audio.volume=0.68*p;if(p<1)requestAnimationFrame(fade);}
    requestAnimationFrame(fade);
-  }).catch(()=>{
-   $("playEndingMusic").style.display="inline-block";
-  });
- }else{
-  $("playEndingMusic").style.display="inline-block";
- }
+  }).catch(()=>$("playEndingMusic").style.display="inline-block");
+ }else $("playEndingMusic").style.display="inline-block";
 }
 function toggleMusic(){
- musicEnabled=!musicEnabled;
- $("musicToggle").textContent=musicEnabled?"♫ 音樂：開":"♫ 音樂：關";
+ musicEnabled=!musicEnabled;$("musicToggle").textContent=musicEnabled?"♫ 音樂：開":"♫ 音樂：關";
  const audio=$("endingMusic");
- if(!musicEnabled){
-  audio.pause();
-  endingMusicStarted=false;
-  $("playEndingMusic").style.display="none";
- }else if(endingShown){
-  fadeInEndingMusic();
- }
+ if(!musicEnabled){audio.pause();endingMusicStarted=false;$("playEndingMusic").style.display="none";}
+ else if(endingShown)fadeInEndingMusic();
 }
 function manualPlayEndingMusic(){
  if(!musicEnabled){musicEnabled=true;$("musicToggle").textContent="♫ 音樂：開";}
- $("playEndingMusic").style.display="none";
- fadeInEndingMusic();
+ $("playEndingMusic").style.display="none";fadeInEndingMusic();
 }
-
-/* 結局：正面視角，兩位好友從左右走近阿妙並擁抱 */
+/* 結局：三人正面靠近，以彎折的像素手臂互相環抱 */
 function showEnding(){
  endingShown=true;
- const scene=$("finalScene");
- const g=scene.getContext("2d");
- const text=$("endingText");
- $("ending").style.display="flex";
- text.style.display="none";
- $("playEndingMusic").style.display="none";
- g.imageSmoothingEnabled=false;
- fadeInEndingMusic();
-
- const startTime=performance.now();
- const duration=5000;
- function pixel(x,y,w,h,color){
-  g.fillStyle=color;
-  g.fillRect(Math.round(x),Math.round(y),w,h);
- }
+ const scene=$("finalScene"),g=scene.getContext("2d"),text=$("endingText");
+ $("ending").style.display="flex";text.style.display="none";$("playEndingMusic").style.display="none";
+ g.imageSmoothingEnabled=false;fadeInEndingMusic();
+ const startTime=performance.now(),duration=5200;
+ function pixel(x,y,w,h,color){g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h);}
  function drawBackground(){
-  pixel(0,0,280,150,"#91b9a0");
-  pixel(0,48,280,39,"#d9b58c");
-  pixel(0,87,280,63,"#73966d");
-  pixel(0,75,48,13,"#668d75");
-  pixel(35,67,55,20,"#668d75");
-  pixel(190,70,55,17,"#668d75");
-  pixel(235,76,45,12,"#668d75");
-  pixel(119,24,42,4,"#ffe1a2");
-  pixel(115,28,50,18,"#ffe1a2");
-  pixel(119,46,42,4,"#ffe1a2");
-  for(let i=0;i<28;i++){
-   const x=(i*47+13)%280;
-   const y=100+(i*23)%43;
-   pixel(x,y,3,2,i%2?"#a5bd79":"#e9c68e");
-  }
-  for(let i=0;i<12;i++){
-   const x=(i*29+8)%280;
-   const y=119+(i*11)%24;
-   pixel(x,y,3,3,i%2?"#f0b1b5":"#ffe3a0");
-   pixel(x+1,y+3,1,3,"#477c58");
-  }
+  pixel(0,0,280,150,"#91b9a0");pixel(0,48,280,39,"#d9b58c");pixel(0,87,280,63,"#73966d");
+  pixel(0,75,48,13,"#668d75");pixel(35,67,55,20,"#668d75");pixel(190,70,55,17,"#668d75");pixel(235,76,45,12,"#668d75");
+  pixel(119,24,42,4,"#ffe1a2");pixel(115,28,50,18,"#ffe1a2");pixel(119,46,42,4,"#ffe1a2");
+  for(let i=0;i<28;i++){const x=(i*47+13)%280,y=100+(i*23)%43;pixel(x,y,3,2,i%2?"#a5bd79":"#e9c68e");}
+  for(let i=0;i<12;i++){const x=(i*29+8)%280,y=119+(i*11)%24;pixel(x,y,3,3,i%2?"#f0b1b5":"#ffe3a0");pixel(x+1,y+3,1,3,"#477c58");}
  }
  function drawChest(){
-  pixel(125,119,30,13,"#86513f");
-  pixel(123,115,34,8,"#d49a5e");
-  pixel(126,117,28,3,"#f4d69a");
-  pixel(137,118,5,11,"#ffe29b");
-  pixel(127,130,5,3,"#513b42");
-  pixel(148,130,5,3,"#513b42");
+  pixel(125,119,30,13,"#86513f");pixel(123,115,34,8,"#d49a5e");pixel(126,117,28,3,"#f4d69a");
+  pixel(137,118,5,11,"#ffe29b");pixel(127,130,5,3,"#513b42");pixel(148,130,5,3,"#513b42");
  }
- function drawFrontFriend(cx,ground,kind,pose,step){
-  const x=Math.round(cx);
-  const hair=kind==="short"?"#493d58":kind==="miao"?"#58364c":"#85513e";
+ function drawFrontFriend(cx,ground,kind,step,sway){
+  const x=Math.round(cx),hair=kind==="short"?"#493d58":kind==="miao"?"#58364c":"#85513e";
   const hairLight=kind==="short"?"#75668a":kind==="miao"?"#80546c":"#a76a4d";
   const dress=kind==="short"?"#8b9dcc":kind==="miao"?"#d783a0":"#e7b879";
-  const skin="#f4c7a5";
-  const bob=step?1:0;
-  const top=ground-43+bob;
-
-  // 頭髮後片
+  const skin="#f4c7a5",bob=step?1:0,top=ground-43+bob+sway;
   if(kind==="short"){
-   pixel(x-11,top+8,22,17,hair);
-   pixel(x-10,top+5,20,9,hair);
-   pixel(x-10,top+14,4,7,hair);
-   pixel(x+6,top+14,4,6,hair);
+   pixel(x-11,top+8,22,17,hair);pixel(x-10,top+5,20,9,hair);pixel(x-10,top+14,4,7,hair);pixel(x+6,top+14,4,6,hair);
   }else{
-   pixel(x-12,top+8,24,20,hair);
-   pixel(x-10,top+4,20,10,hair);
-   pixel(x-12,top+15,5,21,hair);
-   pixel(x+7,top+15,5,21,hair);
-   pixel(x-9,top+32,4,4,hairLight);
+   pixel(x-12,top+8,24,20,hair);pixel(x-10,top+4,20,10,hair);pixel(x-12,top+15,5,21,hair);pixel(x+7,top+15,5,21,hair);pixel(x-9,top+32,4,4,hairLight);
   }
-  pixel(x-8,top+3,16,5,hairLight);
-  pixel(x-6,top+1,12,4,hair);
-
-  // 臉、眼睛與微笑
-  pixel(x-8,top+10,16,14,skin);
-  pixel(x-6,top+15,2,2,"#352c43");
-  pixel(x+4,top+15,2,2,"#352c43");
-  pixel(x-2,top+20,4,1,"#b96e78");
-  pixel(x-10,top+17,2,3,"#e9a0a0");
-  pixel(x+8,top+17,2,3,"#e9a0a0");
-
-  // 身體與裙子
-  pixel(x-10,ground-19,20,16,dress);
-  pixel(x-8,ground-22,16,5,dress);
-  pixel(x-11,ground-5,22,4,dress);
-
-  // 腿與鞋
-  pixel(x-7,ground-1,5,6,"#55465c");
-  pixel(x+2,ground-1,5,6,"#55465c");
-
-  // 張開手臂，靠近時向中間環抱
-  if(pose){
-   pixel(x-15,ground-19,5,12,skin);
-   pixel(x+10,ground-19,5,12,skin);
-   pixel(x-19,ground-10,7,4,skin);
-   pixel(x+12,ground-10,7,4,skin);
-  }else{
-   pixel(x-14,ground-18,4,13,dress);
-   pixel(x+10,ground-18,4,13,dress);
-   pixel(x-14,ground-6,4,3,skin);
-   pixel(x+10,ground-6,4,3,skin);
-  }
+  pixel(x-8,top+3,16,5,hairLight);pixel(x-6,top+1,12,4,hair);
+  pixel(x-8,top+10,16,14,skin);pixel(x-6,top+15,2,2,"#352c43");pixel(x+4,top+15,2,2,"#352c43");
+  /* 微笑弧線 */
+  pixel(x-2,top+20,2,1,"#a85f70");pixel(x,top+21,2,1,"#a85f70");pixel(x+2,top+20,2,1,"#a85f70");
+  pixel(x-10,top+17,2,3,"#e9a0a0");pixel(x+8,top+17,2,3,"#e9a0a0");
+  pixel(x-10,ground-19+bob+sway,20,16,dress);pixel(x-8,ground-22+bob+sway,16,5,dress);pixel(x-11,ground-5+bob+sway,22,4,dress);
+  pixel(x-7,ground-1,5,6,"#55465c");pixel(x+2,ground-1,5,6,"#55465c");
   if(kind==="miao")pixel(x+7,top+8,4,3,"#f4d17e");
  }
  function drawHug(t){
-  const ground=119;
-  const approach=Math.max(0,Math.min(1,(t-0.12)/0.58));
-  const hug=Math.max(0,Math.min(1,(t-0.68)/0.18));
-  const leftX=48+approach*48;
-  const rightX=232-approach*48;
-
-  // 正面朝向玩家：左側短髮好友、中間阿妙、右側長髮好友
-  drawFrontFriend(leftX,ground,"short",hug>0.5,t<0.55&&Math.floor(t*18)%2===0);
-  drawFrontFriend(140,ground,"miao",hug>0.5,false);
-  drawFrontFriend(rightX,ground,"long",hug>0.5,t<0.55&&Math.floor(t*18)%2===0);
-
-  // 擁抱時，左右好友的手臂環向阿妙
+  const ground=119,approach=Math.max(0,Math.min(1,(t-0.12)/0.58)),hug=Math.max(0,Math.min(1,(t-0.68)/0.18));
+  const leftX=48+approach*48,rightX=232-approach*48,centerX=140;
+  const sway=hug>0?Math.sin(t*25)*1.1:0;
+  drawFrontFriend(leftX,ground,"short",t<0.55&&Math.floor(t*18)%2===0,sway);
+  drawFrontFriend(centerX,ground,"miao",false,-sway*0.45);
+  drawFrontFriend(rightX,ground,"long",t<0.55&&Math.floor(t*18)%2===0,sway);
   if(hug>0.5){
-   pixel(111,ground-19,13,4,"#f4c7a5");
-   pixel(156,ground-19,13,4,"#f4c7a5");
-   pixel(119,ground-16,5,5,"#f4c7a5");
-   pixel(156,ground-16,5,5,"#f4c7a5");
+   const a=Math.min(1,(hug-0.5)*2);
+   g.globalAlpha=a;
+   /* 左側好友的內側手臂：肩膀向內、向下彎，再搭到阿妙背後 */
+   pixel(leftX+7,ground-19,4,5,"#8b9dcc");
+   pixel(leftX+10,ground-16,5,4,"#f4c7a5");
+   pixel(leftX+14,ground-15,8,4,"#f4c7a5");
+   pixel(leftX+21,ground-17,5,4,"#f4c7a5");
+   pixel(leftX+24,ground-19,4,4,"#f4c7a5");
+   /* 右側好友的內側手臂，左右對稱 */
+   pixel(rightX-11,ground-19,4,5,"#e7b879");
+   pixel(rightX-15,ground-16,5,4,"#f4c7a5");
+   pixel(rightX-22,ground-15,8,4,"#f4c7a5");
+   pixel(rightX-26,ground-17,5,4,"#f4c7a5");
+   pixel(rightX-28,ground-19,4,4,"#f4c7a5");
+   /* 阿妙回抱兩位好友：粉色袖口帶出彎曲的環抱線條 */
+   pixel(centerX-8,ground-19,5,5,"#d783a0");
+   pixel(centerX-13,ground-16,5,4,"#d783a0");
+   pixel(centerX-20,ground-15,9,4,"#d783a0");
+   pixel(centerX-25,ground-17,5,4,"#f4c7a5");
+   pixel(centerX+3,ground-19,5,5,"#d783a0");
+   pixel(centerX+8,ground-16,5,4,"#d783a0");
+   pixel(centerX+11,ground-15,9,4,"#d783a0");
+   pixel(centerX+18,ground-17,5,4,"#f4c7a5");
+   g.globalAlpha=1;
   }
   if(t>0.65){
-   const alpha=Math.min(1,(t-0.65)*3);
-   g.globalAlpha=alpha;
-   g.fillStyle="#ffe3a0";
-   g.font="bold 17px monospace";
-   g.fillText("♥",112,43);
-   g.fillStyle="#f4b0bd";
-   g.fillText("♥",153,35);
-   g.fillStyle="#ffe3a0";
-   g.fillText("♥",178,54);
-   g.globalAlpha=1;
+   const alpha=Math.min(1,(t-0.65)*3);g.globalAlpha=alpha;g.font="bold 17px monospace";
+   g.fillStyle="#ffe3a0";g.fillText("♥",112,43);g.fillStyle="#f4b0bd";g.fillText("♥",153,35);g.fillStyle="#ffe3a0";g.fillText("♥",178,54);g.globalAlpha=1;
+  }
+  if(hug>0.8){
+   const pulse=(Math.sin(t*18)+1)/2;g.globalAlpha=0.45+pulse*0.45;g.fillStyle="#fff1c7";g.font="10px monospace";
+   g.fillText("✦",92,68);g.fillText("✦",184,72);g.globalAlpha=1;
   }
  }
  function frame(now){
-  const t=Math.min((now-startTime)/duration,1);
-  drawBackground();
-  drawChest();
-  drawHug(t);
+  const t=Math.min((now-startTime)/duration,1);drawBackground();drawChest();drawHug(t);
   if(t<1)requestAnimationFrame(frame);
-  else{
-   text.style.display="block";
-   if(!endingMusicStarted&&musicEnabled)$("playEndingMusic").style.display="inline-block";
-  }
+  else{text.style.display="block";if(!endingMusicStarted&&musicEnabled)$("playEndingMusic").style.display="inline-block";}
  }
  requestAnimationFrame(frame);
 }
-
 function start(){
- started=true;
- $("intro").style.display="none";
- say("阿妙出發了！先收集這裡的三顆星星。");
+ started=true;prepareAudio();$("intro").style.display="none";say("阿妙出發了！先收集這裡的三顆星星。");
 }
 function loop(now){
- const dt=Math.min((now-lastTime)/1000||0,0.04);
- lastTime=now;
- update(dt);
- draw();
- requestAnimationFrame(loop);
+ const dt=Math.min((now-lastTime)/1000||0,0.04);lastTime=now;
+ update(dt);updateStarEffects(dt);draw();requestAnimationFrame(loop);
 }
-
 $("start").addEventListener("click",start);
 $("interact").addEventListener("click",interact);
 $("musicToggle").addEventListener("click",toggleMusic);
 $("playEndingMusic").addEventListener("click",manualPlayEndingMusic);
-
 document.querySelectorAll("[data-dir]").forEach(btn=>{
  const dir=btn.dataset.dir;
  btn.addEventListener("pointerdown",e=>{
-  e.preventDefault();
-  held[dir]=true;
-  if(btn.setPointerCapture){
-   try{btn.setPointerCapture(e.pointerId)}catch(err){}
-  }
+  e.preventDefault();held[dir]=true;
+  if(btn.setPointerCapture){try{btn.setPointerCapture(e.pointerId);}catch(err){}}
  });
- ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>{
-  btn.addEventListener(ev,()=>held[dir]=false);
- });
+ ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>btn.addEventListener(ev,()=>held[dir]=false));
  btn.addEventListener("contextmenu",e=>e.preventDefault());
 });
-
-const keyMap={
- arrowup:"up",w:"up",
- arrowdown:"down",s:"down",
- arrowleft:"left",a:"left",
- arrowright:"right",d:"right"
-};
+const keyMap={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
 window.addEventListener("keydown",e=>{
  const k=e.key.toLowerCase();
- if(keyMap[k]){
-  e.preventDefault();
-  held[keyMap[k]]=true;
- }
- if(k===" "||k==="enter"){
-  e.preventDefault();
-  interact();
- }
+ if(keyMap[k]){e.preventDefault();held[keyMap[k]]=true;}
+ if(k===" "||k==="enter"){e.preventDefault();interact();}
 });
-window.addEventListener("keyup",e=>{
- const k=e.key.toLowerCase();
- if(keyMap[k])held[keyMap[k]]=false;
-});
+window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(keyMap[k])held[keyMap[k]]=false;});
 window.addEventListener("blur",()=>Object.keys(held).forEach(k=>held[k]=false));
-document.addEventListener("visibilitychange",()=>{
- if(document.hidden)Object.keys(held).forEach(k=>held[k]=false);
-});
-
-updateHud();
-requestAnimationFrame(loop);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)Object.keys(held).forEach(k=>held[k]=false);});
+updateHud();requestAnimationFrame(loop);
 })();
 </script>
 </body>
