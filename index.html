@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -7,8 +6,9 @@
 <meta name="theme-color" content="#29253d">
 <title>阿妙的生日尋寶冒險</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:16px 12px 30px;background:#29253d;color:#fff0d2;font-family:monospace;text-align:center}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
+body{margin:0;padding:16px 12px 30px;background:#29253d;color:#fff0d2;font-family:monospace;text-align:center;touch-action:pan-y}
 main{max-width:620px;margin:auto}
 h1{color:#ffe3a0;font-size:23px;text-shadow:3px 3px #9c637e;margin:8px 0}
 .subtitle{font-size:10px;color:#c7b8d5;letter-spacing:2px}
@@ -17,11 +17,12 @@ h1{color:#ffe3a0;font-size:23px;text-shadow:3px 3px #9c637e;margin:8px 0}
 .hud span{background:#29253d;border:2px solid #84738c;padding:7px 9px;border-radius:5px;font-size:11px}
 canvas{display:block;width:100%;height:auto;border:4px solid #fff0d2;image-rendering:pixelated;image-rendering:crisp-edges;background:#83b77b;touch-action:none}
 #message{min-height:42px;padding:11px 4px;font-size:12px;color:#ffe6a1;line-height:1.7}
-.controls{display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:48px 48px;gap:7px;justify-content:center;margin:8px auto}
-button{border:3px solid #ffe9bd;border-radius:8px;background:#e9a5b2;color:#443148;font-family:monospace;font-weight:bold;box-shadow:0 4px #995c79;cursor:pointer;touch-action:none}
+.controls{display:grid;grid-template-columns:58px 58px 58px;grid-template-rows:48px 48px;gap:7px;justify-content:center;margin:8px auto;touch-action:none}
+button{border:3px solid #ffe9bd;border-radius:8px;background:#e9a5b2;color:#443148;font-family:monospace;font-weight:bold;box-shadow:0 4px #995c79;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button:active{transform:translateY(3px);box-shadow:0 1px #995c79}
 .controls button{font-size:21px}
 .action{padding:12px 20px;font-size:13px;margin:5px}
+.music-toggle{padding:8px 13px;font-size:11px;margin:5px;background:#d8c1e8}
 .hint{font-size:10px;color:#c9bdd2;line-height:1.8}
 .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px;background:#171526ed}
 .modal{width:100%;max-width:430px;background:#403852;border:4px solid #ffe0a0;border-radius:13px;padding:23px 18px;box-shadow:0 8px #100f1c}
@@ -31,6 +32,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px #995c79}
 #ending{display:none}
 #finalScene{width:100%;max-width:280px;border:0;margin:8px auto;background:#86b77e}
 #endingText{display:none}
+#playEndingMusic{display:none}
 .heart{font-size:28px;color:#f2b0ba;margin:12px}
 .small{font-size:10px;color:#c9bdd2}
 </style>
@@ -55,6 +57,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px #995c79}
 <button data-dir="right">▶</button>
 </div>
 <button class="action" id="interact">調查寶箱</button>
+<button class="music-toggle" id="musicToggle" type="button">♫ 音樂：開</button>
 <p class="hint">
 手機：按住方向鍵移動<br>
 電腦：使用方向鍵或 WASD<br>
@@ -87,11 +90,14 @@ button:active{transform:translateY(3px);box-shadow:0 1px #995c79}
 三個人的緣分真的妙不可言！<br>
 希望能一起慢慢變老，友誼長存^_^
 </p>
-<p>—— 妳的兩位好朋友</p>
+<p>—— 永遠的好閨蜜</p>
+<button id="playEndingMusic" type="button">♫ 播放結尾音樂</button><br>
 <button onclick="location.reload()">再玩一次 ♡</button>
 </div>
 </div>
 </div>
+
+<audio id="endingMusic" src="heartfelt-connection.mp3" preload="auto" loop></audio>
 
 <script>
 (()=>{
@@ -151,6 +157,9 @@ let started=false;
 let finished=false;
 let lastTime=0;
 let messageTimer=0;
+let endingShown=false;
+let musicEnabled=true;
+let endingMusicStarted=false;
 
 const player={x:2.5,y:12.3,direction:"down",moving:false,walk:0};
 const held={up:false,down:false,left:false,right:false};
@@ -243,38 +252,68 @@ function drawChest(x,y){
  }
 }
 
+/* 主角走路動畫：身體上下晃動、手臂擺動、雙腳交替 */
 function drawPixelGirl(x,y,style,frame,direction){
- const a=Math.round(x),b=Math.round(y),step=frame?1:0;
- if(style==="long"){
-  rect(a+3,b+3,10,8,"#58364c");
-  rect(a+2,b+6,3,8,"#58364c");
-  rect(a+11,b+6,3,8,"#58364c");
-  rect(a+4,b+1,8,5,"#70465c");
- }else if(style==="short"){
-  rect(a+3,b+3,10,7,"#493d58");
-  rect(a+3,b+5,3,5,"#493d58");
-  rect(a+11,b+5,2,4,"#493d58");
- }else{
-  rect(a+3,b+3,10,8,"#85513e");
-  rect(a+2,b+6,3,6,"#85513e");
-  rect(a+11,b+6,3,6,"#85513e");
-  rect(a+4,b+1,8,5,"#a76a4d");
- }
- rect(a+4,b+5,8,6,"#f4c7a5");
- if(direction!=="up"){
-  rect(a+5,b+7,1,1,"#352c43");
-  rect(a+10,b+7,1,1,"#352c43");
- }
+ const a=Math.round(x),b=Math.round(y);
+ const moving=frame!==0;
+ const bob=moving?(frame===1?-1:1):0;
+ const swing=moving?(frame===1?2:-2):0;
+ const hair=style==="long"?"#58364c":style==="short"?"#493d58":"#85513e";
+ const hairLight=style==="long"?"#80546c":style==="short"?"#75668a":"#a76a4d";
  const dress=style==="long"?"#d783a0":style==="short"?"#8b9dcc":"#e7b879";
- rect(a+4,b+11,8,4,dress);
- rect(a+5,b+10,6,2,dress);
- rect(a+4,b+14+step,3,2,"#55465c");
- rect(a+9,b+14-step,3,2,"#55465c");
- if(style==="long")rect(a+10,b+3,3,2,"#f4d17e");
+
+ // 長髮後片，走路時髮尾左右輕擺
+ if(style==="long"){
+  rect(a+3,b+3+bob,10,9,hair);
+  rect(a+2+(moving?swing:0),b+7+bob,3,8,hair);
+  rect(a+11-(moving?swing:0),b+7+bob,3,8,hair);
+  rect(a+4,b+1+bob,8,5,hairLight);
+ }else if(style==="short"){
+  rect(a+3,b+3+bob,10,8,hair);
+  rect(a+3,b+6+bob,3,5,hair);
+  rect(a+11,b+6+bob,2,4,hair);
+ }else{
+  rect(a+3,b+3+bob,10,8,hair);
+  rect(a+2,b+6+bob,3,6,hair);
+  rect(a+11,b+6+bob,3,6,hair);
+  rect(a+4,b+1+bob,8,5,hairLight);
+ }
+
+ // 臉部
+ rect(a+4,b+5+bob,8,6,"#f4c7a5");
+ if(direction!=="up"){
+  if(direction==="left")rect(a+5,b+7+bob,1,1,"#352c43");
+  else if(direction==="right")rect(a+10,b+7+bob,1,1,"#352c43");
+  else{
+   rect(a+5,b+7+bob,1,1,"#352c43");
+   rect(a+10,b+7+bob,1,1,"#352c43");
+  }
+ }
+
+ // 身體
+ rect(a+4,b+11+bob,8,4,dress);
+ rect(a+5,b+10+bob,6,2,dress);
+
+ // 手臂自然擺動
+ rect(a+2,b+11+bob+(moving?swing:0),2,4,"#f4c7a5");
+ rect(a+12,b+11+bob-(moving?swing:0),2,4,"#f4c7a5");
+
+ // 交替踏步
+ if(moving&&frame===1){
+  rect(a+4,b+14+bob,3,2,"#55465c");
+  rect(a+9,b+15+bob,3,2,"#55465c");
+ }else if(moving){
+  rect(a+4,b+15+bob,3,2,"#55465c");
+  rect(a+9,b+14+bob,3,2,"#55465c");
+ }else{
+  rect(a+4,b+14,3,2,"#55465c");
+  rect(a+9,b+14,3,2,"#55465c");
+ }
+ if(style==="long")rect(a+10,b+3+bob,3,2,"#f4d17e");
 }
 function drawPlayer(){
  const px=player.x*T,py=player.y*T;
- const frame=player.moving&&Math.floor(player.walk/0.12)%2===1?1:0;
+ const frame=player.moving?(Math.floor(player.walk/0.11)%2===0?1:2):0;
  drawPixelGirl(px-8,py-8,"long",frame,player.direction);
 }
 function drawWorld(){
@@ -335,8 +374,8 @@ function interact(){
  if(!started||finished)return;
  const chest=levels[level].chest;
  const d=distance([player.x,player.y],[chest[0]+0.5,chest[1]+0.5]);
- if(d>1.55){say("再靠近一點寶箱，就能打開它了！");return}
- if(collected.length<3){say("寶箱還被星光封印著！再找找星星吧！");return}
+ if(d>1.55){say("再靠近一點寶箱，就能打開它了！");return;}
+ if(collected.length<3){say("寶箱還被星光封印著！再找找星星吧！");return;}
  if(opened)return;
  opened=true;
  draw();
@@ -358,49 +397,85 @@ function interact(){
  }
 }
 
-/* 結局：好友從兩側走向阿妙，最後三人相擁 */
+/* 結尾音樂：淡入播放；若瀏覽器阻擋，顯示手動播放按鈕 */
+function fadeInEndingMusic(){
+ const audio=$("endingMusic");
+ if(!musicEnabled)return;
+ audio.pause();
+ audio.currentTime=0;
+ audio.volume=0;
+ const playPromise=audio.play();
+ if(playPromise&&typeof playPromise.then==="function"){
+  playPromise.then(()=>{
+   endingMusicStarted=true;
+   const fadeStart=performance.now();
+   const fadeDuration=2600;
+   function fade(now){
+    if(!endingMusicStarted||!musicEnabled)return;
+    const p=Math.min((now-fadeStart)/fadeDuration,1);
+    audio.volume=0.68*p;
+    if(p<1)requestAnimationFrame(fade);
+   }
+   requestAnimationFrame(fade);
+  }).catch(()=>{
+   $("playEndingMusic").style.display="inline-block";
+  });
+ }else{
+  $("playEndingMusic").style.display="inline-block";
+ }
+}
+function toggleMusic(){
+ musicEnabled=!musicEnabled;
+ $("musicToggle").textContent=musicEnabled?"♫ 音樂：開":"♫ 音樂：關";
+ const audio=$("endingMusic");
+ if(!musicEnabled){
+  audio.pause();
+  endingMusicStarted=false;
+  $("playEndingMusic").style.display="none";
+ }else if(endingShown){
+  fadeInEndingMusic();
+ }
+}
+function manualPlayEndingMusic(){
+ if(!musicEnabled){musicEnabled=true;$("musicToggle").textContent="♫ 音樂：開";}
+ $("playEndingMusic").style.display="none";
+ fadeInEndingMusic();
+}
+
+/* 結局：正面視角，兩位好友從左右走近阿妙並擁抱 */
 function showEnding(){
+ endingShown=true;
  const scene=$("finalScene");
  const g=scene.getContext("2d");
  const text=$("endingText");
  $("ending").style.display="flex";
  text.style.display="none";
+ $("playEndingMusic").style.display="none";
  g.imageSmoothingEnabled=false;
+ fadeInEndingMusic();
 
  const startTime=performance.now();
- const duration=4800;
-
+ const duration=5000;
  function pixel(x,y,w,h,color){
   g.fillStyle=color;
   g.fillRect(Math.round(x),Math.round(y),w,h);
  }
-
  function drawBackground(){
-  // 黃昏天空
   pixel(0,0,280,150,"#91b9a0");
-  pixel(0,0,280,52,"#91b9a0");
-  pixel(0,52,280,35,"#d9b58c");
+  pixel(0,48,280,39,"#d9b58c");
   pixel(0,87,280,63,"#73966d");
-
-  // 遠方山丘
   pixel(0,75,48,13,"#668d75");
   pixel(35,67,55,20,"#668d75");
   pixel(190,70,55,17,"#668d75");
   pixel(235,76,45,12,"#668d75");
-
-  // 太陽
   pixel(119,24,42,4,"#ffe1a2");
   pixel(115,28,50,18,"#ffe1a2");
   pixel(119,46,42,4,"#ffe1a2");
-
-  // 草地細節
   for(let i=0;i<28;i++){
    const x=(i*47+13)%280;
    const y=100+(i*23)%43;
    pixel(x,y,3,2,i%2?"#a5bd79":"#e9c68e");
   }
-
-  // 小花
   for(let i=0;i<12;i++){
    const x=(i*29+8)%280;
    const y=119+(i*11)%24;
@@ -408,121 +483,113 @@ function showEnding(){
    pixel(x+1,y+3,1,3,"#477c58");
   }
  }
-
  function drawChest(){
-  // 寶箱在三人腳邊
-  pixel(125,112,30,17,"#86513f");
-  pixel(123,108,34,9,"#d49a5e");
-  pixel(126,110,28,3,"#f4d69a");
-  pixel(137,111,5,12,"#ffe29b");
-  pixel(127,126,5,3,"#513b42");
-  pixel(148,126,5,3,"#513b42");
-  // 寶箱光芒
-  pixel(132,101,3,4,"#ffe8a4");
-  pixel(146,98,3,4,"#ffe8a4");
-  pixel(157,106,3,4,"#ffe8a4");
+  pixel(125,119,30,13,"#86513f");
+  pixel(123,115,34,8,"#d49a5e");
+  pixel(126,117,28,3,"#f4d69a");
+  pixel(137,118,5,11,"#ffe29b");
+  pixel(127,130,5,3,"#513b42");
+  pixel(148,130,5,3,"#513b42");
  }
-
- function drawBackGirl(cx,ground,kind,pose,walk){
-  const hair=kind==="short"?"#493d58":
-             kind==="pink"?"#58364c":"#85513e";
-  const hairLight=kind==="short"?"#75668a":
-                  kind==="pink"?"#80546c":"#a76a4d";
-  const dress=kind==="short"?"#8b9dcc":
-              kind==="pink"?"#d783a0":"#e7b879";
-
-  const bob=walk?2:0;
-  const top=ground-38+bob;
+ function drawFrontFriend(cx,ground,kind,pose,step){
   const x=Math.round(cx);
+  const hair=kind==="short"?"#493d58":kind==="miao"?"#58364c":"#85513e";
+  const hairLight=kind==="short"?"#75668a":kind==="miao"?"#80546c":"#a76a4d";
+  const dress=kind==="short"?"#8b9dcc":kind==="miao"?"#d783a0":"#e7b879";
+  const skin="#f4c7a5";
+  const bob=step?1:0;
+  const top=ground-43+bob;
 
-  // 腿部
-  pixel(x-8,ground-9,6,8,"#55465c");
-  pixel(x+3,ground-9,6,8,"#55465c");
-
-  // 身體與衣服
-  pixel(x-10,ground-24,20,16,dress);
-  pixel(x-8,ground-27,16,5,dress);
-  pixel(x-7,ground-12,14,4,dress);
-
-  // 手臂：靠近中央時向兩側伸展
-  if(pose){
-   pixel(x-15,ground-24,5,12,"#f4c7a5");
-   pixel(x+10,ground-24,5,12,"#f4c7a5");
-   pixel(x-18,ground-15,5,4,"#f4c7a5");
-   pixel(x+13,ground-15,5,4,"#f4c7a5");
-  }else{
-   pixel(x-13,ground-23,4,13,dress);
-   pixel(x+9,ground-23,4,13,dress);
-   pixel(x-13,ground-11,4,3,"#f4c7a5");
-   pixel(x+9,ground-11,4,3,"#f4c7a5");
-  }
-
-  // 後腦勺髮型
-  pixel(x-10,top+5,20,17,hair);
-  pixel(x-8,top+1,16,8,hair);
-  pixel(x-6,top,12,4,hairLight);
-
+  // 頭髮後片
   if(kind==="short"){
-   pixel(x-10,top+9,4,8,hair);
-   pixel(x+6,top+9,4,6,hair);
+   pixel(x-11,top+8,22,17,hair);
+   pixel(x-10,top+5,20,9,hair);
+   pixel(x-10,top+14,4,7,hair);
+   pixel(x+6,top+14,4,6,hair);
   }else{
-   pixel(x-11,top+9,5,18,hair);
-   pixel(x+6,top+9,5,18,hair);
-   pixel(x-9,top+23,4,4,hairLight);
-   pixel(x+6,top+22,4,5,hair);
+   pixel(x-12,top+8,24,20,hair);
+   pixel(x-10,top+4,20,10,hair);
+   pixel(x-12,top+15,5,21,hair);
+   pixel(x+7,top+15,5,21,hair);
+   pixel(x-9,top+32,4,4,hairLight);
   }
+  pixel(x-8,top+3,16,5,hairLight);
+  pixel(x-6,top+1,12,4,hair);
 
-  // 小髮飾
-  if(kind==="pink")pixel(x+6,top+7,4,3,"#f4d17e");
+  // 臉、眼睛與微笑
+  pixel(x-8,top+10,16,14,skin);
+  pixel(x-6,top+15,2,2,"#352c43");
+  pixel(x+4,top+15,2,2,"#352c43");
+  pixel(x-2,top+20,4,1,"#b96e78");
+  pixel(x-10,top+17,2,3,"#e9a0a0");
+  pixel(x+8,top+17,2,3,"#e9a0a0");
+
+  // 身體與裙子
+  pixel(x-10,ground-19,20,16,dress);
+  pixel(x-8,ground-22,16,5,dress);
+  pixel(x-11,ground-5,22,4,dress);
+
+  // 腿與鞋
+  pixel(x-7,ground-1,5,6,"#55465c");
+  pixel(x+2,ground-1,5,6,"#55465c");
+
+  // 張開手臂，靠近時向中間環抱
+  if(pose){
+   pixel(x-15,ground-19,5,12,skin);
+   pixel(x+10,ground-19,5,12,skin);
+   pixel(x-19,ground-10,7,4,skin);
+   pixel(x+12,ground-10,7,4,skin);
+  }else{
+   pixel(x-14,ground-18,4,13,dress);
+   pixel(x+10,ground-18,4,13,dress);
+   pixel(x-14,ground-6,4,3,skin);
+   pixel(x+10,ground-6,4,3,skin);
+  }
+  if(kind==="miao")pixel(x+7,top+8,4,3,"#f4d17e");
  }
-
  function drawHug(t){
   const ground=119;
-  const closeness=Math.max(0,Math.min(1,(t-0.25)/0.55));
-  const leftX=48+closeness*48;
-  const rightX=232-closeness*48;
+  const approach=Math.max(0,Math.min(1,(t-0.12)/0.58));
+  const hug=Math.max(0,Math.min(1,(t-0.68)/0.18));
+  const leftX=48+approach*48;
+  const rightX=232-approach*48;
 
-  // 三人背對畫面，中央是阿妙
-  drawBackGirl(leftX,ground,"short",closeness>0.85,t<0.4&&Math.floor(t*20)%2===0);
-  drawBackGirl(140,ground,"pink",closeness>0.85,false);
-  drawBackGirl(rightX,ground,"long",closeness>0.85,t<0.4&&Math.floor(t*20)%2===0);
+  // 正面朝向玩家：左側短髮好友、中間阿妙、右側長髮好友
+  drawFrontFriend(leftX,ground,"short",hug>0.5,t<0.55&&Math.floor(t*18)%2===0);
+  drawFrontFriend(140,ground,"miao",hug>0.5,false);
+  drawFrontFriend(rightX,ground,"long",hug>0.5,t<0.55&&Math.floor(t*18)%2===0);
 
-  // 擁抱時的手臂連接
-  if(closeness>0.85){
-   pixel(108,ground-23,8,4,"#f4c7a5");
-   pixel(164,ground-23,8,4,"#f4c7a5");
-   pixel(115,ground-19,5,4,"#f4c7a5");
-   pixel(160,ground-19,5,4,"#f4c7a5");
+  // 擁抱時，左右好友的手臂環向阿妙
+  if(hug>0.5){
+   pixel(111,ground-19,13,4,"#f4c7a5");
+   pixel(156,ground-19,13,4,"#f4c7a5");
+   pixel(119,ground-16,5,5,"#f4c7a5");
+   pixel(156,ground-16,5,5,"#f4c7a5");
   }
-
-  // 心心慢慢出現
   if(t>0.65){
    const alpha=Math.min(1,(t-0.65)*3);
    g.globalAlpha=alpha;
    g.fillStyle="#ffe3a0";
    g.font="bold 17px monospace";
-   g.fillText("♥",112,47);
+   g.fillText("♥",112,43);
    g.fillStyle="#f4b0bd";
-   g.fillText("♥",153,39);
+   g.fillText("♥",153,35);
    g.fillStyle="#ffe3a0";
-   g.fillText("♥",178,58);
+   g.fillText("♥",178,54);
    g.globalAlpha=1;
   }
  }
-
  function frame(now){
   const t=Math.min((now-startTime)/duration,1);
   drawBackground();
   drawChest();
   drawHug(t);
-
-  if(t<1){
-   requestAnimationFrame(frame);
-  }else{
+  if(t<1)requestAnimationFrame(frame);
+  else{
    text.style.display="block";
+   if(!endingMusicStarted&&musicEnabled)$("playEndingMusic").style.display="inline-block";
   }
  }
-
  requestAnimationFrame(frame);
 }
 
@@ -531,7 +598,6 @@ function start(){
  $("intro").style.display="none";
  say("阿妙出發了！先收集這裡的三顆星星。");
 }
-
 function loop(now){
  const dt=Math.min((now-lastTime)/1000||0,0.04);
  lastTime=now;
@@ -542,6 +608,8 @@ function loop(now){
 
 $("start").addEventListener("click",start);
 $("interact").addEventListener("click",interact);
+$("musicToggle").addEventListener("click",toggleMusic);
+$("playEndingMusic").addEventListener("click",manualPlayEndingMusic);
 
 document.querySelectorAll("[data-dir]").forEach(btn=>{
  const dir=btn.dataset.dir;
@@ -558,17 +626,17 @@ document.querySelectorAll("[data-dir]").forEach(btn=>{
  btn.addEventListener("contextmenu",e=>e.preventDefault());
 });
 
+const keyMap={
+ arrowup:"up",w:"up",
+ arrowdown:"down",s:"down",
+ arrowleft:"left",a:"left",
+ arrowright:"right",d:"right"
+};
 window.addEventListener("keydown",e=>{
  const k=e.key.toLowerCase();
- const map={
-  arrowup:"up",w:"up",
-  arrowdown:"down",s:"down",
-  arrowleft:"left",a:"left",
-  arrowright:"right",d:"right"
- };
- if(map[k]){
+ if(keyMap[k]){
   e.preventDefault();
-  held[map[k]]=true;
+  held[keyMap[k]]=true;
  }
  if(k===" "||k==="enter"){
   e.preventDefault();
@@ -577,16 +645,11 @@ window.addEventListener("keydown",e=>{
 });
 window.addEventListener("keyup",e=>{
  const k=e.key.toLowerCase();
- const map={
-  arrowup:"up",w:"up",
-  arrowdown:"down",s:"down",
-  arrowleft:"left",a:"left",
-  arrowright:"right",d:"right"
- };
- if(map[k])held[map[k]]=false;
+ if(keyMap[k])held[keyMap[k]]=false;
 });
-window.addEventListener("blur",()=>{
- Object.keys(held).forEach(k=>held[k]=false);
+window.addEventListener("blur",()=>Object.keys(held).forEach(k=>held[k]=false));
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)Object.keys(held).forEach(k=>held[k]=false);
 });
 
 updateHud();
